@@ -1,0 +1,14 @@
+#headerBackground {
+  background: url('/assets/img/cinema-banner.jpg') center;
+  background-size: cover;
+  height: 28vh;
+  min-height: 180px;
+  width: 100%;
+  position: relative;
+}
+
+.header-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(27, 36, 50, 0.25) 0%, rgba(27, 36, 50, 0.82) 100%);
+}

@@ -1,1 +1,19 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  height: 100%;
+  --brand-slate: #1b2432;
+  --brand-amber: #f59e0b;
+}
+
+body {
+  min-height: 100%;
+  background-color: #f4f6f9;
+  color: #2d3748;
+  display: flex;
+  flex-direction: column;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
