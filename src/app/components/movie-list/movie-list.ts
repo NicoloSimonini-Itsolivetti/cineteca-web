@@ -1,24 +1,32 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Movie } from '../../models/movie';
+import { StreamingChannel } from '../../models/streaming-channel';
 import { MovieApi } from '../../services/movie-api';
+import { StreamingChannelApi } from '../../services/streaming-channel-api';
 import { Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MovieItem } from '../movie-item/movie-item';
+import { MovieModal } from '../movie-modal/movie-modal';
 
 @Component({
-  imports: [MovieItem],
+  imports: [MovieItem, MovieModal],
   selector: 'app-movie-list',
   styleUrl: './movie-list.css',
   templateUrl: './movie-list.html',
 })
 export class MovieList implements OnInit, OnDestroy {
   movieList: Movie[] = [];
+  channelList: StreamingChannel[] = [];
   private subscription = new Subscription();
 
-  constructor(private api: MovieApi) {}
+  constructor(
+    private api: MovieApi,
+    private channelApi: StreamingChannelApi,
+  ) {}
 
   ngOnInit(): void {
     this.onGetMovieList();
+    this.onGetChannelList();
   }
 
   onGetMovieList(): void {
@@ -29,6 +37,19 @@ export class MovieList implements OnInit, OnDestroy {
         },
         error: (err: HttpErrorResponse) => {
           console.error(`Errore nel caricamento dei film: ${err.status} - ${err.message}`);
+        },
+      }),
+    );
+  }
+
+  onGetChannelList(): void {
+    this.subscription.add(
+      this.channelApi.getChannelList().subscribe({
+        next: (channels: StreamingChannel[]) => {
+          this.channelList = channels;
+        },
+        error: (err: HttpErrorResponse) => {
+          console.error(`Errore nel caricamento dei canali: ${err.status} - ${err.message}`);
         },
       }),
     );
