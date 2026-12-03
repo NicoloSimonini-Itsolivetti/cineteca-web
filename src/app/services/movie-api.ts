@@ -12,6 +12,10 @@ export class MovieApi {
     return this.http.get<Movie[]>(`${this.API_URL}/movies/`);
   }
 
+  createMovie(movie: Omit<Movie, 'id'>): Observable<Movie> {
+    return this.http.post<Movie>(`${this.API_URL}/movies/`, movie);
+  }
+
   deleteMovie(movieId: number): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/movies/${movieId}/`);
   }
