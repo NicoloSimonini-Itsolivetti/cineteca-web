@@ -1,0 +1,4 @@
+.custom-navbar {
+  background-color: var(--brand-slate);
+  min-height: 4rem;
+}
