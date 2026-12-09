@@ -1,0 +1,40 @@
+<button
+  type="button"
+  class="btn btn-outline-warning btn-sm"
+  data-bs-toggle="modal"
+  data-bs-target="#logoutModal"
+  aria-label="Esci"
+  title="Esci"
+>
+  <span class="fa-solid fa-right-from-bracket me-1"></span>
+  Esci
+</button>
+
+<div
+  class="modal fade"
+  id="logoutModal"
+  tabindex="-1"
+  aria-labelledby="logoutModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-dark">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="logoutModalLabel">Conferma uscita</h1>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Chiudi"
+        ></button>
+      </div>
+      <div class="modal-body">Vuoi davvero uscire dalla tua sessione?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="onLogout()">
+          Esci
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
