@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LoginResponse } from '../../models/login-response';
 import { Auth } from '../../services/auth';
 import { Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -14,6 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class Login implements OnInit, OnDestroy {
   loginForm: FormGroup;
   returnUrl = '/movies';
+  errorMessage = '';
   private subscription = new Subscription();
 
   constructor(
@@ -23,8 +25,8 @@ export class Login implements OnInit, OnDestroy {
     private router: Router,
   ) {
     this.loginForm = this.formBuilder.group({
-      username: [''],
-      password: [''],
+      username: ['', Validators.required],
+      password: ['', Validators.required],
     });
   }
 
@@ -33,18 +35,26 @@ export class Login implements OnInit, OnDestroy {
   }
 
   onLogin(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.errorMessage = '';
     const { username, password } = this.loginForm.value;
     this.subscription.add(
       this.authService.login(username, password).subscribe({
-        next: (response) => {
-          const data = response as { key?: string };
-          if (data.key) {
-            localStorage.setItem('token', data.key);
-          }
+        next: (response: LoginResponse) => {
+          localStorage.setItem('token', response.key);
+          this.loginForm.reset();
           this.router.navigateByUrl(this.returnUrl);
         },
         error: (err: HttpErrorResponse) => {
-          console.error(`Errore login: ${err.status}`);
+          if (err.status === 400 || err.status === 401) {
+            this.errorMessage = 'Credenziali non valide. Verifica nome utente e password.';
+          } else {
+            this.errorMessage = 'Impossibile completare il login al momento.';
+          }
         },
       }),
     );
