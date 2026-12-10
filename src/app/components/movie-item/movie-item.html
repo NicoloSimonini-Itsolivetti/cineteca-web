@@ -31,6 +31,14 @@
       <span class="fa-solid fa-clapperboard me-1"></span>
       {{ movie().director }}
     </p>
-    <p class="card-text text-break small mb-0">{{ movie().description }}</p>
+    <p class="card-text text-break small flex-grow-1 mb-3">{{ movie().description }}</p>
+    @if (getChannelName(); as channelName) {
+      <div>
+        <span class="badge rounded-pill text-bg-dark">
+          <span class="fa-solid fa-tv me-1 text-warning"></span>
+          {{ channelName }}
+        </span>
+      </div>
+    }
   </div>
 </div>
