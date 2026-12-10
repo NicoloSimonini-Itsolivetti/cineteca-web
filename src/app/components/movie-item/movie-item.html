@@ -19,6 +19,18 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li>
+            <button
+              type="button"
+              class="dropdown-item"
+              data-bs-toggle="modal"
+              data-bs-target="#movieModal"
+              (click)="editMovie()"
+            >
+              <span class="fa-solid fa-pen me-2"></span>
+              Modifica
+            </button>
+          </li>
+          <li>
             <button type="button" class="dropdown-item text-danger" (click)="deleteMovie()">
               <span class="fa-solid fa-trash me-2"></span>
               Elimina

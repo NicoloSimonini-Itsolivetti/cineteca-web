@@ -8,6 +8,7 @@
           class="btn btn-warning fw-semibold"
           data-bs-toggle="modal"
           data-bs-target="#movieModal"
+          (click)="openCreateModal()"
         >
           <span class="fa-solid fa-plus me-1"></span>
           Nuovo film
@@ -19,6 +20,7 @@
           <app-movie-item
             [movie]="movie"
             [channelList]="channelList"
+            (editMovieEvent)="openEditModal($event)"
             (deleteMovieEvent)="onDeleteMovie(movie.id)"
           ></app-movie-item>
         } @empty {
@@ -31,5 +33,6 @@
 
 <app-movie-modal
   [channelList]="channelList"
+  [selectedMovie]="selectedMovie"
   (saveMovieEvent)="onSaveMovie($event)"
 ></app-movie-modal>

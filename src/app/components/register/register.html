@@ -1,0 +1,90 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <h2 class="h4 fw-bold mb-1">Crea account</h2>
+          <p class="text-muted small mb-0">Registrati per gestire la tua cineteca personale</p>
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert alert-danger py-2 small" role="alert">
+            <span class="fa-solid fa-circle-exclamation me-1"></span>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+          <div class="mb-3">
+            <label for="reg-username" class="form-label">Nome utente</label>
+            <input
+              type="text"
+              id="reg-username"
+              class="form-control"
+              formControlName="username"
+              placeholder="Scegli un nome utente"
+            />
+            @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
+              <div class="text-danger small mt-1">Il nome utente è obbligatorio.</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="reg-email"
+              class="form-control"
+              formControlName="email"
+              placeholder="nome@esempio.it"
+            />
+            @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+              <div class="text-danger small mt-1">Inserisci un indirizzo email valido.</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-password1" class="form-label">Password</label>
+            <input
+              type="password"
+              id="reg-password1"
+              class="form-control"
+              formControlName="password1"
+              placeholder="Almeno 8 caratteri"
+            />
+            @if (registerForm.get('password1')?.invalid && registerForm.get('password1')?.touched) {
+              <div class="text-danger small mt-1">
+                La password deve contenere almeno 8 caratteri.
+              </div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-password2" class="form-label">Conferma password</label>
+            <input
+              type="password"
+              id="reg-password2"
+              class="form-control"
+              formControlName="password2"
+              placeholder="Ripeti la password"
+            />
+            @if (registerForm.get('password2')?.invalid && registerForm.get('password2')?.touched) {
+              <div class="text-danger small mt-1">Conferma la password.</div>
+            }
+          </div>
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-dark fw-semibold">
+              <span class="fa-solid fa-user-plus me-1"></span>
+              Registrati
+            </button>
+          </div>
+        </form>
+
+        <p class="text-center small text-muted mt-3 mb-0">
+          Hai già un account? <a routerLink="/login">Accedi</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

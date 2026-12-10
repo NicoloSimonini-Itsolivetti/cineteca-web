@@ -17,6 +17,7 @@ import { MovieModal } from '../movie-modal/movie-modal';
 export class MovieList implements OnInit, OnDestroy {
   movieList: Movie[] = [];
   channelList: StreamingChannel[] = [];
+  selectedMovie: Movie | null = null;
   private subscription = new Subscription();
 
   constructor(
@@ -55,7 +56,31 @@ export class MovieList implements OnInit, OnDestroy {
     );
   }
 
+  openCreateModal(): void {
+    this.selectedMovie = null;
+  }
+
+  openEditModal(movie: Movie): void {
+    this.selectedMovie = { ...movie };
+  }
+
   onSaveMovie(movie: Omit<Movie, 'id'>): void {
+    if (this.selectedMovie) {
+      const movieId = this.selectedMovie.id;
+      this.subscription.add(
+        this.api.updateMovie(movieId, movie).subscribe({
+          next: () => {
+            this.selectedMovie = null;
+            this.onGetMovieList();
+          },
+          error: (err: HttpErrorResponse) => {
+            console.error(`Errore durante la modifica: ${err.status} - ${err.message}`);
+          },
+        }),
+      );
+      return;
+    }
+
     this.subscription.add(
       this.api.createMovie(movie).subscribe({
         next: () => {

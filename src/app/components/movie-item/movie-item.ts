@@ -11,6 +11,7 @@ import { StreamingChannel } from '../../models/streaming-channel';
 export class MovieItem {
   movie: InputSignal<Movie> = input.required<Movie>();
   channelList: InputSignal<StreamingChannel[]> = input<StreamingChannel[]>([]);
+  @Output() editMovieEvent = new EventEmitter<Movie>();
   @Output() deleteMovieEvent = new EventEmitter<Movie>();
 
   getChannelName(): string | null {
@@ -20,6 +21,10 @@ export class MovieItem {
     }
     const found = this.channelList().find((c) => c.id === channelId);
     return found ? found.name : null;
+  }
+
+  editMovie(): void {
+    this.editMovieEvent.emit(this.movie());
   }
 
   deleteMovie(): void {
