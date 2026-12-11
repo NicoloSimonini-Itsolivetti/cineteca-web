@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { LoginResponse } from '../../models/login-response';
@@ -14,7 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 })
 export class Register implements OnDestroy {
   registerForm: FormGroup;
-  errorMessage = '';
+  errorMessage = signal('');
   private subscription = new Subscription();
 
   constructor(
@@ -38,23 +38,23 @@ export class Register implements OnDestroy {
 
     const { username, email, password1, password2 } = this.registerForm.value;
     if (password1 !== password2) {
-      this.errorMessage = 'Le password non coincidono.';
+      this.errorMessage.set('Le password non coincidono.');
       return;
     }
 
-    this.errorMessage = '';
+    this.errorMessage.set('');
     this.subscription.add(
       this.authService.register(username, email, password1, password2).subscribe({
         next: (response: LoginResponse) => {
-          localStorage.setItem('token', response.key);
+          this.authService.setToken(response.key);
           this.registerForm.reset();
           this.router.navigate(['/movies']);
         },
         error: (err: HttpErrorResponse) => {
           if (err.status === 400) {
-            this.errorMessage = 'Dati non validi o nome utente già registrato.';
+            this.errorMessage.set('Dati non validi o nome utente già registrato.');
           } else {
-            this.errorMessage = 'Errore durante la registrazione.';
+            this.errorMessage.set('Errore durante la registrazione.');
           }
         },
       }),

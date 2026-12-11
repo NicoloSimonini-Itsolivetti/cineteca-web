@@ -2,9 +2,11 @@ import { HttpInterceptorFn, HttpEvent, HttpErrorResponse } from '@angular/common
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, throwError } from 'rxjs';
+import { Auth } from '../services/auth';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const authService = inject(Auth);
   const token = localStorage.getItem('token');
   const isAuthEndpoint =
     req.url.includes('/dj-rest-auth/login/') || req.url.includes('/dj-rest-auth/registration/');
@@ -20,7 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse): Observable<HttpEvent<unknown>> => {
       if (error.status === 401) {
-        localStorage.removeItem('token');
+        authService.clearToken();
         router.navigate(['/login']);
       }
       return throwError(() => error);

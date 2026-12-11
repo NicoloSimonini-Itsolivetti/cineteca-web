@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { LoginResponse } from '../../models/login-response';
@@ -15,7 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class Login implements OnInit, OnDestroy {
   loginForm: FormGroup;
   returnUrl = '/movies';
-  errorMessage = '';
+  errorMessage = signal('');
   private subscription = new Subscription();
 
   constructor(
@@ -40,20 +40,20 @@ export class Login implements OnInit, OnDestroy {
       return;
     }
 
-    this.errorMessage = '';
+    this.errorMessage.set('');
     const { username, password } = this.loginForm.value;
     this.subscription.add(
       this.authService.login(username, password).subscribe({
         next: (response: LoginResponse) => {
-          localStorage.setItem('token', response.key);
+          this.authService.setToken(response.key);
           this.loginForm.reset();
           this.router.navigateByUrl(this.returnUrl);
         },
         error: (err: HttpErrorResponse) => {
           if (err.status === 400 || err.status === 401) {
-            this.errorMessage = 'Credenziali non valide. Verifica nome utente e password.';
+            this.errorMessage.set('Credenziali non valide. Verifica nome utente e password.');
           } else {
-            this.errorMessage = 'Impossibile completare il login al momento.';
+            this.errorMessage.set('Impossibile completare il login al momento.');
           }
         },
       }),

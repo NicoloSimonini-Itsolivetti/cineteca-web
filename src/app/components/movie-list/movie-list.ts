@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { Movie } from '../../models/movie';
 import { StreamingChannel } from '../../models/streaming-channel';
 import { MovieApi } from '../../services/movie-api';
@@ -15,11 +15,11 @@ import { MovieModal } from '../movie-modal/movie-modal';
   templateUrl: './movie-list.html',
 })
 export class MovieList implements OnInit, OnDestroy {
-  movieList: Movie[] = [];
-  channelList: StreamingChannel[] = [];
-  selectedMovie: Movie | null = null;
-  alertMessage = '';
-  alertType: 'success' | 'danger' = 'success';
+  movieList = signal<Movie[]>([]);
+  channelList = signal<StreamingChannel[]>([]);
+  selectedMovie = signal<Movie | null>(null);
+  alertMessage = signal('');
+  alertType = signal<'success' | 'danger'>('success');
   private subscription = new Subscription();
 
   constructor(
@@ -36,7 +36,7 @@ export class MovieList implements OnInit, OnDestroy {
     this.subscription.add(
       this.api.getMovieList().subscribe({
         next: (movies: Movie[]) => {
-          this.movieList = movies;
+          this.movieList.set(movies);
         },
         error: (err: HttpErrorResponse) => {
           this.showAlert(`Errore nel caricamento dei film (${err.status}).`, 'danger');
@@ -49,7 +49,7 @@ export class MovieList implements OnInit, OnDestroy {
     this.subscription.add(
       this.channelApi.getChannelList().subscribe({
         next: (channels: StreamingChannel[]) => {
-          this.channelList = channels;
+          this.channelList.set(channels);
         },
         error: (err: HttpErrorResponse) => {
           this.showAlert(`Errore nel caricamento delle piattaforme (${err.status}).`, 'danger');
@@ -59,20 +59,20 @@ export class MovieList implements OnInit, OnDestroy {
   }
 
   openCreateModal(): void {
-    this.selectedMovie = null;
+    this.selectedMovie.set(null);
   }
 
   openEditModal(movie: Movie): void {
-    this.selectedMovie = { ...movie };
+    this.selectedMovie.set({ ...movie });
   }
 
   onSaveMovie(movie: Omit<Movie, 'id'>): void {
-    if (this.selectedMovie) {
-      const movieId = this.selectedMovie.id;
+    const currentMovie = this.selectedMovie();
+    if (currentMovie) {
       this.subscription.add(
-        this.api.updateMovie(movieId, movie).subscribe({
+        this.api.updateMovie(currentMovie.id, movie).subscribe({
           next: () => {
-            this.selectedMovie = null;
+            this.selectedMovie.set(null);
             this.showAlert('Film aggiornato con successo.', 'success');
             this.onGetMovieList();
           },
@@ -120,12 +120,12 @@ export class MovieList implements OnInit, OnDestroy {
   }
 
   dismissAlert(): void {
-    this.alertMessage = '';
+    this.alertMessage.set('');
   }
 
   private showAlert(message: string, type: 'success' | 'danger'): void {
-    this.alertMessage = message;
-    this.alertType = type;
+    this.alertMessage.set(message);
+    this.alertType.set(type);
   }
 
   ngOnDestroy(): void {
