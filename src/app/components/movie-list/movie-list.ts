@@ -18,6 +18,8 @@ export class MovieList implements OnInit, OnDestroy {
   movieList: Movie[] = [];
   channelList: StreamingChannel[] = [];
   selectedMovie: Movie | null = null;
+  alertMessage = '';
+  alertType: 'success' | 'danger' = 'success';
   private subscription = new Subscription();
 
   constructor(
@@ -37,7 +39,7 @@ export class MovieList implements OnInit, OnDestroy {
           this.movieList = movies;
         },
         error: (err: HttpErrorResponse) => {
-          console.error(`Errore nel caricamento dei film: ${err.status} - ${err.message}`);
+          this.showAlert(`Errore nel caricamento dei film (${err.status}).`, 'danger');
         },
       }),
     );
@@ -50,7 +52,7 @@ export class MovieList implements OnInit, OnDestroy {
           this.channelList = channels;
         },
         error: (err: HttpErrorResponse) => {
-          console.error(`Errore nel caricamento dei canali: ${err.status} - ${err.message}`);
+          this.showAlert(`Errore nel caricamento delle piattaforme (${err.status}).`, 'danger');
         },
       }),
     );
@@ -71,10 +73,15 @@ export class MovieList implements OnInit, OnDestroy {
         this.api.updateMovie(movieId, movie).subscribe({
           next: () => {
             this.selectedMovie = null;
+            this.showAlert('Film aggiornato con successo.', 'success');
             this.onGetMovieList();
           },
           error: (err: HttpErrorResponse) => {
-            console.error(`Errore durante la modifica: ${err.status} - ${err.message}`);
+            if (err.status === 403) {
+              this.showAlert('Non hai i permessi per modificare questo film.', 'danger');
+            } else {
+              this.showAlert('Errore durante la modifica del film.', 'danger');
+            }
           },
         }),
       );
@@ -84,10 +91,11 @@ export class MovieList implements OnInit, OnDestroy {
     this.subscription.add(
       this.api.createMovie(movie).subscribe({
         next: () => {
+          this.showAlert('Film aggiunto al catalogo.', 'success');
           this.onGetMovieList();
         },
-        error: (err: HttpErrorResponse) => {
-          console.error(`Errore durante la creazione: ${err.status} - ${err.message}`);
+        error: () => {
+          this.showAlert('Errore durante il salvataggio del film.', 'danger');
         },
       }),
     );
@@ -97,13 +105,27 @@ export class MovieList implements OnInit, OnDestroy {
     this.subscription.add(
       this.api.deleteMovie(movieId).subscribe({
         next: () => {
+          this.showAlert('Film eliminato dal catalogo.', 'success');
           this.onGetMovieList();
         },
         error: (err: HttpErrorResponse) => {
-          console.error(`Errore durante l'eliminazione: ${err.status} - ${err.message}`);
+          if (err.status === 403) {
+            this.showAlert('Non hai i permessi per eliminare questo film.', 'danger');
+          } else {
+            this.showAlert("Errore durante l'eliminazione del film.", 'danger');
+          }
         },
       }),
     );
+  }
+
+  dismissAlert(): void {
+    this.alertMessage = '';
+  }
+
+  private showAlert(message: string, type: 'success' | 'danger'): void {
+    this.alertMessage = message;
+    this.alertType = type;
   }
 
   ngOnDestroy(): void {
