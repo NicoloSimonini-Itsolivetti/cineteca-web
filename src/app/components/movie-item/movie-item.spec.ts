@@ -12,10 +12,22 @@ describe('MovieItem', () => {
 
     fixture = TestBed.createComponent(MovieItem);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('movie', {
+      id: 1,
+      title: 'Ladri di biciclette',
+      subtitle: 'Edizione restaurata',
+      director: 'Vittorio De Sica',
+      description: 'Un padre e un figlio attraversano Roma.',
+      streaming_channel: 1,
+    });
+    fixture.componentRef.setInput('channelList', [{ id: 1, name: 'RaiPlay' }]);
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('should create and show movie details', () => {
     expect(component).toBeTruthy();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Ladri di biciclette');
+    expect(text).toContain('RaiPlay');
   });
 });

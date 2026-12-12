@@ -12,10 +12,27 @@ describe('MovieModal', () => {
 
     fixture = TestBed.createComponent(MovieModal);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('channelList', [{ id: 1, name: 'RaiPlay' }]);
     await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should emit movie payload when valid', () => {
+    const spy = vi.spyOn(component.saveMovieEvent, 'emit');
+    component.movieForm.setValue({
+      title: 'Film di Prova',
+      subtitle: '',
+      director: 'Regista Prova',
+      description: 'Trama di prova.',
+      streaming_channel: '1',
+    });
+
+    component.onSubmit();
+    expect(spy).toHaveBeenCalledWith({
+      title: 'Film di Prova',
+      subtitle: null,
+      director: 'Regista Prova',
+      description: 'Trama di prova.',
+      streaming_channel: 1,
+    });
   });
 });
